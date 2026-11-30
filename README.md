@@ -48,7 +48,7 @@ L'outil **ne réécrit pas** un texte avec de la compréhension du langage : il 
 
 ## Contribuer
 
-Les contributions sont bienvenues, en particulier l'enrichissement des listes de référence (vocabulaire, diagnostics infirmiers, abréviations). Ouvre une *issue* pour proposer une amélioration, ou une *pull request* pour un changement concret. Garde le principe de base : aucune dépendance, aucun appel réseau, un seul fichier.
+Les contributions sont bienvenues, même sans savoir coder : le guide [CONTRIBUTING.md](CONTRIBUTING.md) explique comment faire en 5 minutes. On cherche en particulier l'enrichissement des listes de référence (vocabulaire, diagnostics infirmiers, abréviations). Ouvre une *issue* pour proposer une amélioration, ou une *pull request* pour un changement concret. Garde le principe de base : aucune dépendance, aucun appel réseau, un seul fichier.
 
 ## Licence
 
