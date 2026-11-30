@@ -1,0 +1,13 @@
+# Système
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Dépendances / build (si ajout futur d'un mode IA)
+node_modules/
+dist/
+*.log
+.env

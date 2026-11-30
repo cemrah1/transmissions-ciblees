@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Transmissions ciblées — IFSI</title>
+<meta name="description" content="Outil pédagogique d'aide à la rédaction de transmissions ciblées (DAR) en langage soignant. Données fictives uniquement.">
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#1b2430; --muted:#5c6b7a;
+    --line:#dce3ea; --accent:#0f766e; --accent-soft:#e5f2f0;
+    --amber:#b45309; --amber-soft:#fdf2e2; --red:#b42318; --red-soft:#fdecea;
+    --doc:#fcfbf7; --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1419; --panel:#161c23; --ink:#e7edf3; --muted:#9fb0bf;
+      --line:#283440; --accent:#2dd4bf; --accent-soft:#12302c;
+      --amber:#f59e0b; --amber-soft:#2a2112; --red:#f87171; --red-soft:#2a1514;
+      --doc:#12171d; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1419; --panel:#161c23; --ink:#e7edf3; --muted:#9fb0bf;
+    --line:#283440; --accent:#2dd4bf; --accent-soft:#12302c;
+    --amber:#f59e0b; --amber-soft:#2a2112; --red:#f87171; --red-soft:#2a1514;
+    --doc:#12171d; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 72px;}
+  header.app{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px;}
+  h1{font-size:1.4rem;margin:0 0 2px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:.9rem;margin:0;}
+  .theme-btn{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:6px 12px;font-size:.8rem;cursor:pointer;white-space:nowrap;}
+  .notice{background:var(--amber-soft);border:1px solid var(--line);border-left:3px solid var(--amber);
+    color:var(--ink);border-radius:10px;padding:10px 14px;font-size:.82rem;margin:16px 0 22px;}
+  .notice b{color:var(--amber);}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:820px){.grid{grid-template-columns:1fr;}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;}
+  .panel h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    margin:0 0 14px;font-weight:600;}
+  label{display:block;font-size:.84rem;font-weight:600;margin:14px 0 5px;}
+  label:first-of-type{margin-top:0;}
+  .hint{font-weight:400;color:var(--muted);font-size:.78rem;display:block;margin-top:1px;}
+  input[type=text],textarea,select{width:100%;background:var(--bg);color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;font-size:.9rem;resize:vertical;}
+  textarea{min-height:60px;line-height:1.45;}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent;}
+  .row{display:flex;gap:10px;}
+  .row>div{flex:1;}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  button.act{border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;}
+  .primary{background:var(--accent);color:#fff;}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+  .alerts:empty{display:none;}
+  .alert{display:flex;gap:9px;align-items:flex-start;border-radius:9px;padding:9px 12px;font-size:.82rem;margin-bottom:8px;}
+  .alert .tag{font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;
+    padding:2px 7px;border-radius:999px;white-space:nowrap;margin-top:1px;}
+  .alert.warn{background:var(--amber-soft);} .alert.warn .tag{background:var(--amber);color:#fff;}
+  .alert.danger{background:var(--red-soft);} .alert.danger .tag{background:var(--red);color:#fff;}
+  .alert.ok{background:var(--accent-soft);} .alert.ok .tag{background:var(--accent);color:#fff;}
+  .alert code{background:rgba(127,127,127,.15);padding:1px 5px;border-radius:5px;font-size:.92em;}
+  .out .card{background:var(--doc);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px;}
+  .out .card h3{margin:0 0 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);}
+  .doc-text{font-family:Georgia,"Times New Roman",serif;font-size:.95rem;line-height:1.6;white-space:pre-wrap;color:var(--ink);}
+  .sig{color:var(--muted);font-style:italic;font-size:.85rem;margin-top:10px;}
+  .mini{font-size:.76rem;color:var(--muted);margin-top:4px;}
+  .cardbtns{display:flex;gap:8px;margin-top:10px;}
+  .cardbtns button{font-size:.76rem;padding:5px 11px;border-radius:7px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);cursor:pointer;}
+  .empty{color:var(--muted);font-size:.86rem;padding:20px 0;text-align:center;}
+  details.ref{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px;}
+  details.ref summary{cursor:pointer;font-weight:600;font-size:.86rem;padding:12px 0;list-style:none;}
+  details.ref summary::-webkit-details-marker{display:none;}
+  details.ref summary::before{content:"▸ ";color:var(--accent);}
+  details.ref[open] summary::before{content:"▾ ";}
+  .ref-body{font-size:.84rem;color:var(--ink);padding-bottom:16px;}
+  .ref-body h4{margin:14px 0 4px;font-size:.82rem;}
+  .ref-body ul{margin:4px 0 0;padding-left:18px;color:var(--muted);}
+  .ref-body code{background:rgba(127,127,127,.15);padding:1px 5px;border-radius:5px;}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:.76rem;}
+  mark{background:var(--amber);color:#fff;border-radius:3px;padding:0 2px;}
+  @media print{
+    body{background:#fff;color:#000;}
+    .no-print{display:none !important;}
+    .panel,details.ref{box-shadow:none;border:none;}
+    .out .card{border:1px solid #999;background:#fff;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div>
+      <h1>Atelier de transmissions ciblées</h1>
+      <p class="sub">Aide à la rédaction en langage soignant — méthode DAR · usage pédagogique</p>
+    </div>
+    <button class="theme-btn no-print" id="theme" type="button">Thème</button>
+  </header>
+
+  <div class="notice no-print">
+    <b>Cadre.</b> Outil d'apprentissage. N'utilise que des <b>situations fictives</b> : aucune donnée de patient réel.
+    L'outil reste dans le <b>rôle propre infirmier</b> — il n'écrit pas de diagnostic médical. L'étudiant (ou l'IDE) reste responsable de ce qu'il valide.
+    Rien n'est envoyé sur Internet : tout se passe dans ton navigateur.
+  </div>
+
+  <div class="grid">
+
+    <!-- SAISIE -->
+    <section class="panel no-print" aria-label="Saisie">
+      <h2>Saisie de la situation</h2>
+
+      <label for="type">Type de transmission
+        <span class="hint">La ciblée (DAR) est le format le plus courant en relève.</span>
+      </label>
+      <select id="type">
+        <option value="dar">Transmission ciblée (Donnée · Action · Résultat)</option>
+        <option value="macro-in">Macrocible d'entrée</option>
+        <option value="macro-out">Macrocible de sortie</option>
+      </select>
+
+      <div id="dar-fields">
+        <label for="cible">Cible
+          <span class="hint">Un problème, un besoin, une réaction. Pas un diagnostic médical. Ex. « Douleur », « Refus alimentaire », « Anxiété ».</span>
+        </label>
+        <input type="text" id="cible" placeholder="Ex. : Risque de chute">
+
+        <label for="donnees">Données (D)
+          <span class="hint">Ce que tu observes et mesures, factuel : chiffres, comportements, propos du patient entre guillemets.</span>
+        </label>
+        <textarea id="donnees" placeholder="Ex. : S'est levé seul sans appeler. Marche instable, appui des deux mains. Dit : « j'ai la tête qui tourne ». TA 11/7."></textarea>
+
+        <label for="actions">Actions (A)
+          <span class="hint">Les soins réalisés — rôle propre et sur prescription.</span>
+        </label>
+        <textarea id="actions" placeholder="Ex. : Raccompagné au fauteuil. Sonnette mise à portée. Information sur l'appel avant le lever. Transmis à l'IDE."></textarea>
+
+        <label for="resultats">Résultats (R)
+          <span class="hint">L'effet observé, l'évaluation. Laisser vide si à réévaluer.</span>
+        </label>
+        <textarea id="resultats" placeholder="Ex. : Installé sans incident. A reformulé la consigne d'appel. À réévaluer à chaque lever."></textarea>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="date">Date</label>
+          <input type="text" id="date" placeholder="jj/mm/aaaa">
+        </div>
+        <div>
+          <label for="heure">Heure</label>
+          <input type="text" id="heure" placeholder="hh:mm">
+        </div>
+        <div>
+          <label for="init">Initiales</label>
+          <input type="text" id="init" placeholder="ESI / IDE">
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="act primary" id="gen" type="button">Générer les formulations</button>
+        <button class="act ghost" id="example" type="button">Exemple</button>
+        <button class="act ghost" id="clear" type="button">Effacer</button>
+      </div>
+    </section>
+
+    <!-- SORTIE -->
+    <section class="panel out" aria-label="Résultat">
+      <h2>Vérifications &amp; formulations</h2>
+      <div class="alerts" id="alerts"></div>
+      <div id="output">
+        <div class="empty">Remplis la situation puis clique sur « Générer les formulations ».</div>
+      </div>
+    </section>
+
+  </div>
+
+  <details class="ref no-print">
+    <summary>Aide-mémoire : écrire une transmission juste</summary>
+    <div class="ref-body">
+      <h4>La structure DAR</h4>
+      <ul>
+        <li><b>Cible</b> : le problème ou besoin, en quelques mots (pas une maladie).</li>
+        <li><b>Données</b> : ce qui est observé / mesuré / rapporté. Factuel et daté.</li>
+        <li><b>Actions</b> : ce qui a été fait.</li>
+        <li><b>Résultats</b> : l'effet, l'évaluation, la suite prévue.</li>
+      </ul>
+      <h4>Observation plutôt que jugement</h4>
+      <ul>
+        <li>« Patient agréable » → ce qu'il a <i>fait ou dit</i> : « participe aux soins, répond aux questions ».</li>
+        <li>« Va mieux » → la donnée : « a mangé la moitié du plateau, s'est levé seul ».</li>
+        <li>« Agité » → le comportement observé : « déambule, frappe à la porte, élève la voix ».</li>
+      </ul>
+      <h4>Rester dans le rôle propre infirmier</h4>
+      <ul>
+        <li>On décrit des <i>observations</i> et on peut poser un <i>diagnostic infirmier</i> (ex. « dégagement inefficace des voies respiratoires »).</li>
+        <li>On ne pose pas de diagnostic médical (« pneumopathie », « AVC »…) ni de décision de traitement : cela relève du médecin.</li>
+      </ul>
+      <h4>Valeur médico-légale</h4>
+      <ul>
+        <li>Transmission <b>datée, horodatée, signée</b>. Une fois validée, elle ne se modifie pas : on ajoute une nouvelle transmission.</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>
+    Atelier de transmissions ciblées · outil pédagogique, données fictives · tout en local, aucun envoi de données.
+  </footer>
+
+</div>
+
+<script>
+/* =========================================================================
+   LISTES DE RÉFÉRENCE — modifiables librement.
+   Ce sont elles qui font la valeur de l'outil : enrichis-les avec le
+   vocabulaire et les règles de ton IFSI.
+   ========================================================================= */
+
+// Termes subjectifs / jugements de valeur → à remplacer par un observable.
+const JUGEMENTS = [
+  "agréable","désagréable","sympathique","gentil","gentille","aimable","charmant","charmante",
+  "pénible","difficile","insupportable","adorable","mignon","mignonne","courageux","courageuse",
+  "bon patient","mauvais patient","paresseux","paresseuse","capricieux","capricieuse","manipulateur","manipulatrice",
+  "va mieux","va bien","va mal","en forme","en pleine forme","fatigué","fatiguée","reposé","reposée",
+  "de bonne humeur","de mauvaise humeur","grognon","grognonne","content","contente","mécontent","mécontente",
+  "nerveux","nerveuse","stressé","stressée","déprimé","déprimée","dynamique","collaborant","coopérant","non coopérant"
+];
+
+// Termes médicaux (diagnostics / décisions de traitement) → relèvent du médecin.
+const MEDICAL = [
+  "pneumopathie","pneumonie","bronchite","infection","surinfection","sepsis","septicémie","grippe",
+  "avc","accident vasculaire","infarctus","idm","embolie","phlébite","thrombose","occlusion",
+  "diabète","hypertension","insuffisance cardiaque","insuffisance rénale","fracture","entorse",
+  "cancer","tumeur","métastase","dépression","schizophrénie","démence","alzheimer","parkinson",
+  "déshydratation","dénutrition","anémie","prescrire","prescription","diagnostic","diagnostiquer",
+  "augmenter la dose","diminuer la dose","arrêter le traitement","modifier le traitement","poser le diagnostic"
+];
+
+// Suggestions de diagnostics infirmiers courants (exemples pédagogiques, non exhaustif).
+const DIAG_INF = {
+  "chut":"Risque de chute","chute":"Risque de chute",
+  "douleur":"Douleur aiguë / chronique",
+  "aliment":"Alimentation déficiente / Risque de déficit nutritionnel",
+  "respir":"Dégagement inefficace des voies respiratoires",
+  "anxi":"Anxiété","angoiss":"Anxiété",
+  "escarre":"Atteinte à l'intégrité de la peau / Risque d'atteinte cutanée",
+  "constip":"Constipation","sommeil":"Habitudes de sommeil perturbées",
+  "hydrat":"Risque de déficit de volume liquidien","isolement":"Isolement social"
+};
+
+/* ===================== Moteur ===================== */
+const $ = id => document.getElementById(id);
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cap = s => { s=(s||"").trim(); return s? s.charAt(0).toUpperCase()+s.slice(1):s; };
+const clean = s => { s=(s||"").trim().replace(/\s+/g," "); if(s&&!/[.?!…]$/.test(s)) s+="."; return cap(s); };
+
+function findTerms(text, list){
+  const n = " "+norm(text)+" ";
+  const hits=[];
+  list.forEach(term=>{
+    const t=norm(term);
+    const re=new RegExp("(^|[^a-zà-ÿ])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-zà-ÿ]|$)");
+    if(re.test(n) && !hits.includes(term)) hits.push(term);
+  });
+  return hits;
+}
+
+function suggestDiag(text){
+  const n=norm(text);
+  for(const k in DIAG_INF){ if(n.includes(k)) return DIAG_INF[k]; }
+  return null;
+}
+
+function analyze(){
+  const cible=$("cible").value, d=$("donnees").value, a=$("actions").value, r=$("resultats").value;
+  const all=[cible,d,a,r].join("  ");
+  const box=$("alerts"); box.innerHTML="";
+  let any=false;
+
+  const med=findTerms(all,MEDICAL);
+  if(med.length){ any=true;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="alert danger"><span class="tag">Périmètre</span><div>Terme(s) relevant du médecin : `+
+      med.map(m=>`<code>${esc(m)}</code>`).join(", ")+`. Reformule en <b>observation</b> ou en diagnostic infirmier. Exemple : « expectorations verdâtres, toux grasse » plutôt que « pneumopathie ».</div></div>`);
+  }
+  const jug=findTerms(all,JUGEMENTS);
+  if(jug.length){ any=true;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="alert warn"><span class="tag">Jugement</span><div>Formulation(s) subjective(s) : `+
+      jug.map(m=>`<code>${esc(m)}</code>`).join(", ")+`. Remplace par ce qui est <b>observé</b> ou par les <b>propos du patient</b> entre guillemets.</div></div>`);
+  }
+  // structure
+  if($("type").value==="dar"){
+    if(!cible.trim()){ any=true; box.insertAdjacentHTML("beforeend",`<div class="alert warn"><span class="tag">Structure</span><div>La <b>cible</b> est vide : nomme le problème ou le besoin en quelques mots.</div></div>`); }
+    if(!d.trim()){ any=true; box.insertAdjacentHTML("beforeend",`<div class="alert warn"><span class="tag">Structure</span><div>Les <b>données</b> sont vides : c'est le socle factuel de la transmission.</div></div>`); }
+  }
+  const diag=suggestDiag(cible+" "+d);
+  if(diag){ box.insertAdjacentHTML("beforeend",
+      `<div class="alert ok"><span class="tag">Piste</span><div>Diagnostic infirmier possible (rôle propre) : <b>${esc(diag)}</b>.</div></div>`); }
+
+  if(!any && !diag){
+    box.insertAdjacentHTML("beforeend",`<div class="alert ok"><span class="tag">OK</span><div>Aucun jugement de valeur ni terme médical détecté. Formulation dans le périmètre infirmier.</div></div>`);
+  }
+}
+
+function sig(){
+  const parts=[];
+  if($("date").value.trim()) parts.push($("date").value.trim());
+  if($("heure").value.trim()) parts.push($("heure").value.trim());
+  const dt=parts.join(" à ");
+  const who=$("init").value.trim();
+  if(!dt && !who) return "";
+  return "— "+(dt?dt:"")+(who?(dt?", ":"")+who:"");
+}
+
+function generate(){
+  analyze();
+  const type=$("type").value;
+  const cible=cap($("cible").value), d=$("donnees").value, a=$("actions").value, r=$("resultats").value;
+  const out=$("output"); out.innerHTML="";
+  const s=sig();
+
+  if(type==="dar"){
+    // Version structurée
+    let struct = (cible?cible:"[cible]")+"\n";
+    struct += "D : "+(clean(d)||"[données à compléter]")+"\n";
+    struct += "A : "+(clean(a)||"[actions à compléter]")+"\n";
+    struct += "R : "+(clean(r)||"à réévaluer.");
+    card("Version structurée (relève)", struct, s);
+
+    // Version narrative
+    let narr = (cible?cible+". ":"");
+    narr += (clean(d)||"") + (a?" "+clean(a):"") + (r?" "+clean(r):"");
+    narr = narr.trim() || "[compléter la situation]";
+    card("Synthèse narrative", narr, s, "Une phrase continue, utile pour une transmission écrite dans le dossier.");
+  } else {
+    const titre = type==="macro-in" ? "Macrocible d'entrée" : "Macrocible de sortie";
+    let txt = (type==="macro-in"
+      ? "Motif / contexte d'admission, état à l'arrivée, antécédents utiles, autonomie, besoins identifiés, projet de soins."
+      : "Évolution durant le séjour, état à la sortie, autonomie, éducation réalisée, relais et suivi prévus.");
+    let body = (clean(d)||"")+(a?" "+clean(a):"")+(r?" "+clean(r):"");
+    card(titre, body.trim()||"[à rédiger]", s, "Trame attendue : "+txt);
+  }
+}
+
+function card(title, text, signature, note){
+  const id="c"+Math.random().toString(36).slice(2,8);
+  let html=`<div class="card"><h3>${esc(title)}</h3><div class="doc-text" id="${id}">${esc(text)}</div>`;
+  if(signature) html+=`<div class="sig">${esc(signature)}</div>`;
+  if(note) html+=`<div class="mini">${esc(note)}</div>`;
+  html+=`<div class="cardbtns no-print">
+      <button type="button" onclick="copyCard('${id}')">Copier</button>
+      <button type="button" onclick="dlCard('${id}','${esc(title)}')">Télécharger</button>
+      <button type="button" onclick="window.print()">Imprimer</button>
+    </div></div>`;
+  $("output").insertAdjacentHTML("beforeend",html);
+}
+
+function fullText(id){
+  const t=$(id).innerText;
+  const sigEl=$(id).parentElement.querySelector(".sig");
+  return t+(sigEl?"\n"+sigEl.innerText:"");
+}
+function copyCard(id){
+  const txt=fullText(id);
+  navigator.clipboard?.writeText(txt).then(()=>flash(id)).catch(()=>fallbackCopy(txt));
+}
+function fallbackCopy(txt){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); }
+function flash(id){ const b=$(id).parentElement.querySelector(".cardbtns button"); if(!b)return; const o=b.textContent; b.textContent="Copié ✓"; setTimeout(()=>b.textContent=o,1200); }
+function dlCard(id,title){
+  const txt=fullText(id);
+  const blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url; a.download=(title||"transmission").replace(/[^a-z0-9]+/gi,"_").toLowerCase()+".txt";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* ===================== UI ===================== */
+function setToday(){
+  const n=new Date();
+  const p=x=>String(x).padStart(2,"0");
+  if(!$("date").value) $("date").value=p(n.getDate())+"/"+p(n.getMonth()+1)+"/"+n.getFullYear();
+  if(!$("heure").value) $("heure").value=p(n.getHours())+":"+p(n.getMinutes());
+}
+function loadExample(){
+  $("type").value="dar";
+  $("cible").value="Risque de chute";
+  $("donnees").value='S\'est levé seul sans utiliser la sonnette. Marche instable, appui des deux mains sur le mobilier. Dit : « j\'ai la tête qui tourne ». TA 110/70.';
+  $("actions").value="Raccompagné au fauteuil. Sonnette replacée à portée de main. Consigne d'appeler avant chaque lever expliquée. Signalé à l'IDE référent.";
+  $("resultats").value="Réinstallé sans incident. A reformulé la consigne d'appel. À réévaluer à chaque lever.";
+  setToday(); if(!$("init").value)$("init").value="ESI";
+  generate();
+}
+$("gen").onclick=generate;
+$("example").onclick=loadExample;
+$("clear").onclick=()=>{["cible","donnees","actions","resultats"].forEach(i=>$(i).value="");
+  $("output").innerHTML='<div class="empty">Remplis la situation puis clique sur « Générer les formulations ».</div>';$("alerts").innerHTML="";};
+["cible","donnees","actions","resultats"].forEach(i=>$(i).addEventListener("input",()=>{ clearTimeout(window._t); window._t=setTimeout(analyze,350); }));
+
+// Thème
+const themeBtn=$("theme");
+themeBtn.onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const dark=cur? cur==="dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const next=dark?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{localStorage.setItem("tc-theme",next);}catch(e){}
+};
+try{const sv=localStorage.getItem("tc-theme"); if(sv)document.documentElement.setAttribute("data-theme",sv);}catch(e){}
+
+setToday();
+</script>
+</body>
+</html>
